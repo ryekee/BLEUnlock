@@ -1,0 +1,26 @@
+import Foundation
+
+var window = SignalWindow()
+for noise in [0, 127, -128, 4] {
+    precondition(!window.record(noise, at: 0))
+}
+precondition(window.estimate == nil)
+precondition(window.record(-87, at: 0))
+precondition(window.record(-82, at: 2))
+precondition(window.record(-32, at: 4))
+precondition(window.estimate == -82 && !window.confirms(-60, at: 4))
+precondition(!window.record(-32, at: 4.01))
+precondition(window.record(-60, at: 6))
+precondition(window.confirms(-60, at: 6))
+precondition(window.record(-95, at: 8))
+precondition(window.estimate == -60 && !window.confirms(-60, at: 8))
+precondition(window.record(-56, at: 10))
+precondition(window.confirms(-60, at: 10))
+precondition(!window.confirms(-60, at: 23))
+precondition(window.record(-49, at: 24))
+precondition(!window.confirms(-60, at: 24))
+precondition(window.record(-49, at: 26))
+precondition(!window.confirms(-60, at: 26))
+precondition(window.record(-49, at: 28))
+precondition(window.confirms(-60, at: 28))
+print("SignalWindow tests passed")

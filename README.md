@@ -1,3 +1,5 @@
+> **个人维护版 1.14.0** · [安装、操作和验证说明](docs/personal-build.md)。下方为上游原始文档，下载与功能说明以个人版指南为准。
+
 # BLEUnlock
 
 ## Please note that I don't distribute this app on the Mac App Store. You can find it here for free! 
