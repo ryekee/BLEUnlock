@@ -12,3 +12,5 @@ xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache BLEUn
 .build/tests/scenario
 xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache BLEUnlock/{MenuPolicy,SignalWindow}.swift tests/Menu/main.swift -o .build/tests/menu
 .build/tests/menu
+xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache BLEUnlock/LoginItem.swift tests/LoginItem/main.swift -o .build/tests/login-item
+.build/tests/login-item

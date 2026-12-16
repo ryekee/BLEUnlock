@@ -15,6 +15,7 @@ extension AppDelegate: NSPopoverDelegate {
     }
 
     @objc func statusClicked(_ button: NSStatusBarButton) {
+        refreshLaunchAtLogin()
         let event = NSApp.currentEvent
         defer { statusClickDismissal = nil }
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {

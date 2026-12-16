@@ -744,11 +744,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         ble.proximityTimeout = Double(value)
     }
 
+    func refreshLaunchAtLogin() {
+        let item = mainMenu.items.first { $0.action == #selector(toggleLaunchAtLogin) }
+        item?.state = LaunchAtLogin.enabled ? .on : .off
+    }
+
     @objc func toggleLaunchAtLogin(_ menuItem: NSMenuItem) {
-        let launchAtLogin = !prefs.bool(forKey: "launchAtLogin")
-        prefs.set(launchAtLogin, forKey: "launchAtLogin")
-        menuItem.state = launchAtLogin ? .on : .off
-        SMLoginItemSetEnabled(Bundle.main.bundleIdentifier! + ".Launcher" as CFString, launchAtLogin)
+        defer { refreshLaunchAtLogin() }
+        do {
+            try LaunchAtLogin.setEnabled(menuItem.state != .on)
+        } catch {
+            menuPopover.close()
+            if #available(macOS 13.0, *), SMAppService.mainApp.status == .requiresApproval {
+                SMAppService.openSystemSettingsLoginItems()
+            } else {
+                errorModal(t("launch_at_login"), info: error.localizedDescription)
+            }
+        }
     }
 
     @objc func togglePauseNowPlaying(_ menuItem: NSMenuItem) {
@@ -905,7 +917,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         item.state = prefs.bool(forKey: "passiveMode") ? .on : .off
         
         item = mainMenu.addItem(withTitle: t("launch_at_login"), action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
-        item.state = prefs.bool(forKey: "launchAtLogin") ? .on : .off
+        item.state = LaunchAtLogin.enabled ? .on : .off
         
         mainMenu.addItem(withTitle: t("set_rssi_threshold"), action: #selector(setRSSIThreshold),
                          keyEquivalent: "")
@@ -955,6 +967,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         prefs.register(defaults: ["wakeWithoutUnlocking": true])
+        LaunchAtLogin.migrateIfNeeded()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
         logUnlock("Startup version=\(version) build=\(build)")
