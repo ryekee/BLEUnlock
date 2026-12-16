@@ -24,7 +24,7 @@
 "passive_mode" = "Passiver Modus";
 "password_info" = "Das Passwort wurde sicher am Schlüsselbund gespeichert.";
 "password_not_set" = "Kein Passwort gesetzt.";
-"pause_now_playing" = "Musik oder Spotify beim Sperren pausieren";
+"pause_now_playing" = "Beim Weggehen Musik oder Spotify pausieren";
 "quit" = "BLEUnlock beenden";
 "scanning" = "Suche läuft…";
 "seconds" = "Sekunden";
@@ -72,3 +72,44 @@
 "panel_rename" = "Gerät umbenennen";
 "panel_save" = "Sichern";
 "panel_confirming" = "Wird bestätigt";
+
+"group_all" = "Alle Geräte (AND)";
+"group_any" = "Eines genügt (OR)";
+"monitored_devices" = "Überwachte Geräte";
+"add_device" = "Gerät hinzufügen";
+"remove_device" = "Überwachung beenden";
+"unknown_device" = "Unbenanntes Gerät";
+"reset_thresholds" = "Schwellenwerte zurücksetzen";
+"departure_threshold" = "Schwelle beim Entfernen";
+"arrival_threshold" = "Schwelle bei Annäherung";
+
+"run_departure_script" = "Beim Weggehen Skript ausführen";
+"notify_departure" = "Beim Weggehen benachrichtigen";
+"require_user_input" = "Nur per Tastendruck oder Klick entsperren";
+"input_help" = "Ist das Gerät in der Nähe, startet ein Tastendruck oder Klick den Entsperrversuch. Bei „Nur aufwecken“ bleibt der Mac gesperrt.";
+
+"recent_events" = "Letzte Ereignisse";
+"clear_events" = "Leeren";
+"no_events" = "Noch keine Ereignisse";
+"event_locked" = "Bildschirmsperre erkannt";
+"event_unlocked" = "Entsperrung erkannt";
+"event_lock_request" = "BLEUnlock hat die Sperre angefordert";
+"event_manual" = "Manuell gesperrt";
+"event_away" = "Entfernt · Schwaches Signal";
+"event_lost" = "Entfernt · Signal-Timeout";
+"event_near" = "Wieder in der Nähe";
+"event_wake" = "Display-Aktivierung von BLEUnlock angefordert";
+"event_unlock_request" = "BLEUnlock hat die Entsperrung angefordert";
+"event_waiting" = "Warte auf Tastendruck oder Klick";
+"event_saver" = "Bildschirmschoner gestartet";
+"event_paused" = "Überwachung pausiert";
+"event_resumed" = "Überwachung fortgesetzt";
+"event_failed" = "Sperranfrage fehlgeschlagen";
+"event_no_request" = "Keine Sperranfrage von BLEUnlock erkannt";
+"event_script" = "Skript beim Weggehen gestartet";
+"event_script_failed" = "Skript beim Weggehen fehlgeschlagen";
+"event_history_hint" = "Nur die letzten 100 Ereignisse dieser Sitzung werden gespeichert.";
+
+"back" = "Zurück";
+"done" = "Fertig";
+"last_signal" = "Letztes Signal";

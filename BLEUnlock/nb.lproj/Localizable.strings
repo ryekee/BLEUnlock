@@ -24,7 +24,7 @@
 "passive_mode" = "Passiv modus";
 "password_info" = "Passordet lagres sikkert i nøkkelringen.";
 "password_not_set" = "Passord er ikke angitt.";
-"pause_now_playing" = "Sett Musikk eller Spotify på pause ved låsing";
+"pause_now_playing" = "Sett Musikk eller Spotify på pause når du går";
 "quit" = "Avslutt BLEUnlock";
 "scanning" = "Skanner…";
 "seconds" = "sekunder";
@@ -72,3 +72,44 @@
 "panel_rename" = "Gi enheten nytt navn";
 "panel_save" = "Lagre";
 "panel_confirming" = "Bekrefter";
+
+"group_all" = "Alle enheter (AND)";
+"group_any" = "Minst én (OR)";
+"monitored_devices" = "Overvåkede enheter";
+"add_device" = "Legg til enhet";
+"remove_device" = "Stopp overvåking";
+"unknown_device" = "Enhet uten navn";
+"reset_thresholds" = "Tilbakestill terskelverdier";
+"departure_threshold" = "Terskel for fravær";
+"arrival_threshold" = "Terskel for nærhet";
+
+"run_departure_script" = "Kjør skript når du går";
+"notify_departure" = "Varsle når du går";
+"require_user_input" = "Krev tastetrykk eller klikk for å låse opp";
+"input_help" = "Når enheten er i nærheten, kan du trykke på en tast eller klikke for å prøve å låse opp. Med «Bare vekk» forblir Macen låst.";
+
+"recent_events" = "Nylige hendelser";
+"clear_events" = "Tøm";
+"no_events" = "Ingen hendelser ennå";
+"event_locked" = "Skjermlås registrert";
+"event_unlocked" = "Opplåsing registrert";
+"event_lock_request" = "BLEUnlock ba om skjermlås";
+"event_manual" = "Manuell låsing";
+"event_away" = "Borte · Svakt signal";
+"event_lost" = "Borte · Tidsavbrudd for signal";
+"event_near" = "I nærheten igjen";
+"event_wake" = "BLEUnlock ba om å vekke skjermen";
+"event_unlock_request" = "BLEUnlock ba om opplåsing";
+"event_waiting" = "Venter på tastetrykk eller klikk";
+"event_saver" = "Skjermsparer startet";
+"event_paused" = "Overvåking satt på pause";
+"event_resumed" = "Overvåking gjenopptatt";
+"event_failed" = "Forespørsel om skjermlås mislyktes";
+"event_no_request" = "Ingen låseforespørsel fra BLEUnlock registrert";
+"event_script" = "Skript ved fravær startet";
+"event_script_failed" = "Kunne ikke kjøre skript ved fravær";
+"event_history_hint" = "Bare de siste 100 hendelsene fra denne økten lagres.";
+
+"back" = "Tilbake";
+"done" = "Ferdig";
+"last_signal" = "Siste signal";

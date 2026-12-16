@@ -24,7 +24,7 @@
 "passive_mode" = "Pasif tarama";
 "password_info" = "Şifreniz güvenli bir şekilde anahtar zincirinde saklanacaktır.";
 "password_not_set" = "Şifre belirlenmedi.";
-"pause_now_playing" = "Kilitlenince Müzik veya Spotify’ı duraklat";
+"pause_now_playing" = "Uzaklaşınca Müzik veya Spotify’ı duraklat";
 "quit" = "BLEUnlock’tan çık";
 "scanning" = "Cihazlar aranıyor…";
 "seconds" = "saniye";
@@ -72,3 +72,44 @@
 "panel_rename" = "Cihazı yeniden adlandır";
 "panel_save" = "Kaydet";
 "panel_confirming" = "Doğrulanıyor";
+
+"group_all" = "Tümü yakında (AND)";
+"group_any" = "En az biri yakında (OR)";
+"monitored_devices" = "İzlenen cihazlar";
+"add_device" = "Cihaz ekle";
+"remove_device" = "İzlemeyi durdur";
+"unknown_device" = "Adsız cihaz";
+"reset_thresholds" = "Eşikleri varsayılana döndür";
+"departure_threshold" = "Uzaklaşma eşiği";
+"arrival_threshold" = "Yaklaşma eşiği";
+
+"run_departure_script" = "Uzaklaşınca betiği çalıştır";
+"notify_departure" = "Uzaklaşınca bildir";
+"require_user_input" = "Tuşa basınca veya tıklayınca kilidi aç";
+"input_help" = "Cihaz yakındayken kilidi açmayı denemek için bir tuşa basın veya tıklayın. “Yalnızca uyandır” modunda Mac kilitli kalır.";
+
+"recent_events" = "Son olaylar";
+"clear_events" = "Temizle";
+"no_events" = "Henüz olay yok";
+"event_locked" = "Ekranın kilitlendiği algılandı";
+"event_unlocked" = "Ekran kilidinin açıldığı algılandı";
+"event_lock_request" = "BLEUnlock ekranın kilitlenmesini istedi";
+"event_manual" = "Elle kilitleme";
+"event_away" = "Uzakta · Sinyal zayıf";
+"event_lost" = "Uzakta · Sinyal zaman aşımına uğradı";
+"event_near" = "Yeniden yakında";
+"event_wake" = "BLEUnlock ekranı uyandırmayı istedi";
+"event_unlock_request" = "BLEUnlock kilidi açma isteği gönderdi";
+"event_waiting" = "Tuşa basmanız veya tıklamanız bekleniyor";
+"event_saver" = "Ekran koruyucu başladı";
+"event_paused" = "İzleme duraklatıldı";
+"event_resumed" = "İzleme sürdürüldü";
+"event_failed" = "Ekranı kilitleme isteği başarısız oldu";
+"event_no_request" = "BLEUnlock’tan kilitleme isteği algılanmadı";
+"event_script" = "Uzaklaşma betiği başlatıldı";
+"event_script_failed" = "Uzaklaşma betiği çalıştırılamadı";
+"event_history_hint" = "Yalnızca bu oturumdaki son 100 olay saklanır.";
+
+"back" = "Geri";
+"done" = "Bitti";
+"last_signal" = "Son sinyal";

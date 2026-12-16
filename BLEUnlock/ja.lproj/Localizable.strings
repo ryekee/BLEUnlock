@@ -24,7 +24,7 @@
 "passive_mode" = "パッシブモード";
 "password_info" = "パスワードはキーチェーンに安全に保存されます。";
 "password_not_set" = "パスワードが設定されていません。";
-"pause_now_playing" = "ロック時にミュージックまたはSpotifyを一時停止";
+"pause_now_playing" = "離れたらミュージックまたは Spotify を一時停止";
 "quit" = "BLEUnlock を終了";
 "scanning" = "スキャン中…";
 "seconds" = "秒";
@@ -72,3 +72,44 @@
 "panel_rename" = "デバイス名を変更";
 "panel_save" = "保存";
 "panel_confirming" = "確認中";
+
+"group_all" = "すべて (AND)";
+"group_any" = "いずれか (OR)";
+"monitored_devices" = "監視中のデバイス";
+"add_device" = "デバイスを追加";
+"remove_device" = "監視対象から外す";
+"unknown_device" = "名称未設定のデバイス";
+"reset_thresholds" = "しきい値を初期値に戻す";
+"departure_threshold" = "離れるときのしきい値";
+"arrival_threshold" = "近づくときのしきい値";
+
+"run_departure_script" = "離れたらスクリプトを実行";
+"notify_departure" = "離れたら通知";
+"require_user_input" = "キー入力かクリックでロック解除";
+"input_help" = "デバイスが近くにあるとき、キーを押すかクリックすると自動ロック解除を試みます。「スリープ解除のみ」ではロックは解除されません。";
+
+"recent_events" = "最近のイベント";
+"clear_events" = "消去";
+"no_events" = "イベントはまだありません";
+"event_locked" = "画面のロックを検出";
+"event_unlocked" = "画面のロック解除を検出";
+"event_lock_request" = "BLEUnlock が画面のロックを要求";
+"event_manual" = "手動でロック";
+"event_away" = "信号が弱まり、離れたと判定";
+"event_lost" = "信号が途絶え、離れたと判定";
+"event_near" = "接近を検出";
+"event_wake" = "BLEUnlock が画面の復帰を要求";
+"event_unlock_request" = "BLEUnlock がロック解除を要求";
+"event_waiting" = "キー入力またはクリックを待機中";
+"event_saver" = "スクリーンセーバーが起動";
+"event_paused" = "監視を一時停止";
+"event_resumed" = "監視を再開";
+"event_failed" = "画面のロック要求に失敗";
+"event_no_request" = "BLEUnlock からのロック要求は未検出";
+"event_script" = "離れたときのスクリプトを開始";
+"event_script_failed" = "離れたときのスクリプトを実行できませんでした";
+"event_history_hint" = "今回の起動中の最新 100 件のみを保存します。";
+
+"back" = "戻る";
+"done" = "完了";
+"last_signal" = "前回の信号";

@@ -24,7 +24,7 @@
 "passive_mode" = "Passive Mode";
 "password_info" = "Your password will be securely stored in Keychain.";
 "password_not_set" = "Password is not set.";
-"pause_now_playing" = "Pause Music or Spotify on Lock";
+"pause_now_playing" = "Pause Music or Spotify When Away";
 "quit" = "Quit BLEUnlock";
 "scanning" = "Scanning…";
 "seconds" = "seconds";
@@ -72,3 +72,44 @@
 "panel_rename" = "Rename Device";
 "panel_save" = "Save";
 "panel_confirming" = "Confirming";
+
+"group_all" = "All nearby (AND)";
+"group_any" = "Any nearby (OR)";
+"monitored_devices" = "Monitored Devices";
+"add_device" = "Add Device";
+"remove_device" = "Stop Monitoring";
+"unknown_device" = "Unnamed Device";
+"reset_thresholds" = "Reset Thresholds to Defaults";
+"departure_threshold" = "Away Threshold";
+"arrival_threshold" = "Nearby Threshold";
+
+"run_departure_script" = "Run Script When Away";
+"notify_departure" = "Notify When Away";
+"require_user_input" = "Require a Key Press or Click to Unlock";
+"input_help" = "Once the device is nearby, press a key or click to try to unlock. Wake Only keeps the Mac locked.";
+
+"recent_events" = "Recent Events";
+"clear_events" = "Clear";
+"no_events" = "No events yet";
+"event_locked" = "Screen lock detected";
+"event_unlocked" = "Screen unlock detected";
+"event_lock_request" = "BLEUnlock requested a screen lock";
+"event_manual" = "Manual lock";
+"event_away" = "Away · Weak signal";
+"event_lost" = "Away · Signal timed out";
+"event_near" = "Nearby again";
+"event_wake" = "BLEUnlock requested display wake";
+"event_unlock_request" = "BLEUnlock sent an unlock request";
+"event_waiting" = "Waiting for a key press or click";
+"event_saver" = "Screen saver started";
+"event_paused" = "Monitoring paused";
+"event_resumed" = "Monitoring resumed";
+"event_failed" = "Screen lock request failed";
+"event_no_request" = "No lock request detected from BLEUnlock";
+"event_script" = "Departure script started";
+"event_script_failed" = "Couldn’t run the departure script";
+"event_history_hint" = "Only the last 100 events from this session are kept.";
+
+"back" = "Back";
+"done" = "Done";
+"last_signal" = "Last signal";

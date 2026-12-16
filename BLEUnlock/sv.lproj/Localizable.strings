@@ -24,7 +24,7 @@
 "passive_mode" = "Passivt läge";
 "password_info" = "Ditt lösenord lagras säkert i nyckelringen.";
 "password_not_set" = "Inget lösenordet har angetts.";
-"pause_now_playing" = "Pausa Musik eller Spotify vid låsning";
+"pause_now_playing" = "Pausa Musik eller Spotify när du går";
 "quit" = "Avsluta BLEUnlock";
 "scanning" = "Skannar…";
 "seconds" = "sekunder";
@@ -72,3 +72,44 @@
 "panel_rename" = "Byt namn på enhet";
 "panel_save" = "Spara";
 "panel_confirming" = "Bekräftar";
+
+"group_all" = "Alla enheter (AND)";
+"group_any" = "Minst en (OR)";
+"monitored_devices" = "Övervakade enheter";
+"add_device" = "Lägg till enhet";
+"remove_device" = "Sluta övervaka";
+"unknown_device" = "Namnlös enhet";
+"reset_thresholds" = "Återställ tröskelvärden";
+"departure_threshold" = "Tröskel för frånvaro";
+"arrival_threshold" = "Tröskel för närhet";
+
+"run_departure_script" = "Kör skript när du går";
+"notify_departure" = "Meddela när du går";
+"require_user_input" = "Kräv tangenttryck eller klick för att låsa upp";
+"input_help" = "När enheten är i närheten kan du trycka på en tangent eller klicka för att försöka låsa upp. Med ”Väck endast” förblir datorn låst.";
+
+"recent_events" = "Senaste händelser";
+"clear_events" = "Rensa";
+"no_events" = "Inga händelser än";
+"event_locked" = "Skärmlås registrerat";
+"event_unlocked" = "Upplåsning registrerad";
+"event_lock_request" = "BLEUnlock begärde skärmlås";
+"event_manual" = "Manuell låsning";
+"event_away" = "Borta · Svag signal";
+"event_lost" = "Borta · Tidsgränsen för signalen nådd";
+"event_near" = "I närheten igen";
+"event_wake" = "BLEUnlock begärde att skärmen skulle väckas";
+"event_unlock_request" = "BLEUnlock begärde upplåsning";
+"event_waiting" = "Väntar på tangenttryck eller klick";
+"event_saver" = "Skärmsläckaren startade";
+"event_paused" = "Övervakning pausad";
+"event_resumed" = "Övervakning återupptagen";
+"event_failed" = "Begäran om skärmlås misslyckades";
+"event_no_request" = "Ingen låsbegäran från BLEUnlock registrerad";
+"event_script" = "Skript vid frånvaro startat";
+"event_script_failed" = "Kunde inte köra skript vid frånvaro";
+"event_history_hint" = "Endast de senaste 100 händelserna från den här sessionen sparas.";
+
+"back" = "Tillbaka";
+"done" = "Klar";
+"last_signal" = "Senaste signal";

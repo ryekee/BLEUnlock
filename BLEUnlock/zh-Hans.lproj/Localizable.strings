@@ -24,7 +24,7 @@
 "passive_mode" = "被动模式";
 "password_info" = "您的密码将安全地存储在钥匙串中。";
 "password_not_set" = "密码未设置。";
-"pause_now_playing" = "锁屏时暂停音乐或 Spotify";
+"pause_now_playing" = "离开时暂停音乐或 Spotify";
 "quit" = "退出 BLEUnlock";
 "scanning" = "扫描中…";
 "seconds" = "秒";
@@ -72,3 +72,44 @@
 "panel_rename" = "重命名设备";
 "panel_save" = "保存";
 "panel_confirming" = "正在确认";
+
+"group_all" = "全部在场 (AND)";
+"group_any" = "任一在场 (OR)";
+"monitored_devices" = "监测设备";
+"add_device" = "添加设备";
+"remove_device" = "移除监测";
+"unknown_device" = "未命名设备";
+"reset_thresholds" = "恢复默认阈值";
+"departure_threshold" = "离开阈值";
+"arrival_threshold" = "靠近阈值";
+
+"run_departure_script" = "离开时运行脚本";
+"notify_departure" = "离开时通知";
+"require_user_input" = "按键或点击后才解锁";
+"input_help" = "设备靠近后，按键或点击鼠标才会尝试自动解锁。仅唤醒模式下不解锁。";
+
+"recent_events" = "最近事件";
+"clear_events" = "清空";
+"no_events" = "暂无事件";
+"event_locked" = "检测到系统锁屏";
+"event_unlocked" = "检测到系统解锁";
+"event_lock_request" = "BLEUnlock 请求锁屏";
+"event_manual" = "手动锁屏";
+"event_away" = "信号变弱，已离开";
+"event_lost" = "信号超时，已离开";
+"event_near" = "已靠近";
+"event_wake" = "BLEUnlock 请求亮屏";
+"event_unlock_request" = "BLEUnlock 已提交解锁请求";
+"event_waiting" = "等待按键或点击";
+"event_saver" = "屏幕保护程序已启动";
+"event_paused" = "已暂停监测";
+"event_resumed" = "已恢复监测";
+"event_failed" = "锁屏请求失败";
+"event_no_request" = "未检测到 BLEUnlock 锁屏请求";
+"event_script" = "已启动离开脚本";
+"event_script_failed" = "未能运行离开脚本";
+"event_history_hint" = "仅保留本次运行中最近 100 条记录。";
+
+"back" = "返回";
+"done" = "完成";
+"last_signal" = "上次信号";
