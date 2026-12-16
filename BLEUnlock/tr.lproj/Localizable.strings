@@ -71,7 +71,8 @@
 "panel_resume" = "İzlemeyi sürdür";
 "panel_rename" = "Cihazı yeniden adlandır";
 "panel_save" = "Kaydet";
-"panel_confirming" = "Doğrulanıyor";
+"panel_confirming" = "Örnekleniyor";
+"panel_monitoring" = "İzleniyor";
 
 "group_all" = "Tümü yakında (AND)";
 "group_any" = "En az biri yakında (OR)";

@@ -71,7 +71,8 @@
 "panel_resume" = "Gjenoppta overvåking";
 "panel_rename" = "Gi enheten nytt navn";
 "panel_save" = "Lagre";
-"panel_confirming" = "Bekrefter";
+"panel_confirming" = "Måler";
+"panel_monitoring" = "Overvåker";
 
 "group_all" = "Alle enheter (AND)";
 "group_any" = "Minst én (OR)";

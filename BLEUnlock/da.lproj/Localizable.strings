@@ -71,7 +71,8 @@
 "panel_resume" = "Genoptag overvågning";
 "panel_rename" = "Omdøb enhed";
 "panel_save" = "Gem";
-"panel_confirming" = "Bekræfter";
+"panel_confirming" = "Måler";
+"panel_monitoring" = "Overvåger";
 
 "group_all" = "Alle enheder (AND)";
 "group_any" = "Mindst én (OR)";

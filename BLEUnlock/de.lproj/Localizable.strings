@@ -71,7 +71,8 @@
 "panel_resume" = "Überwachung fortsetzen";
 "panel_rename" = "Gerät umbenennen";
 "panel_save" = "Sichern";
-"panel_confirming" = "Wird bestätigt";
+"panel_confirming" = "Messung";
+"panel_monitoring" = "Überwachung";
 
 "group_all" = "Alle Geräte (AND)";
 "group_any" = "Eines genügt (OR)";

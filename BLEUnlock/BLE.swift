@@ -141,7 +141,7 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         !monitoringPaused && centralMgr.state == .poweredOn && group.confirmed(at: now)
     }
 
-    func reading(_ id: UUID) -> (rssi: Int, ready: Bool)? {
+    func reading(_ id: UUID) -> SignalWindow.Reading? {
         group.members[id]?.signal.liveReading(at: now)
     }
 

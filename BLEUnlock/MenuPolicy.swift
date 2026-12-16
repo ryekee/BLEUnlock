@@ -3,25 +3,37 @@
 // Never display that assumption or the script's last known RSSI as a live reading.
 enum PanelSignal: Equatable {
     case paused, unavailable, unconfigured, waiting, lost
-    case confirming(Int), nearby(Int), away(Int)
+    case confirming(Int, samples: Int), monitoring(Int), nearby(Int), away(Int)
 
-    init(powered: Bool, selected: Bool, present: Bool, confirmedNear: Bool, paused: Bool,
-         reading: (rssi: Int, ready: Bool)?) {
+    init(powered: Bool, present: Bool, confirmedNear: Bool, paused: Bool,
+         requireAll: Bool, readings: [SignalWindow.Reading?]) {
         guard !paused else { self = .paused; return }
         guard powered else { self = .unavailable; return }
-        guard selected else { self = .unconfigured; return }
-        guard let reading = reading else {
+        guard !readings.isEmpty else { self = .unconfigured; return }
+        // Sample readiness is independent of the threshold and the lock delay.
+        // AND needs a complete window for every device. OR can use any complete one.
+        let live = readings.compactMap { $0 }
+        let ready = live.filter(\.ready)
+        let complete = requireAll ? ready.count == live.count : !ready.isEmpty
+        let candidates = (complete ? ready : live).map(\.rssi)
+        guard !requireAll || live.count == readings.count,
+              let rssi = requireAll ? candidates.min() : candidates.max() else {
             self = present ? .waiting : .lost
             return
         }
-        guard reading.ready else { self = .confirming(reading.rssi); return }
-        // Presence starts true and may remain true throughout the lock delay.
-        self = present && confirmedNear ? .nearby(reading.rssi) : .away(reading.rssi)
+        guard complete else {
+            let counts = live.map(\.count)
+            self = .confirming(rssi, samples: (requireAll ? counts.min() : counts.max()) ?? 0)
+            return
+        }
+        // Hysteresis or a single weak observation can block unlock before a departure.
+        guard present else { self = .away(rssi); return }
+        self = confirmedNear ? .nearby(rssi) : .monitoring(rssi)
     }
 
     var reading: Int? {
         switch self {
-        case .confirming(let value), .nearby(let value), .away(let value): return value
+        case .confirming(let value, _), .monitoring(let value), .nearby(let value), .away(let value): return value
         default: return nil
         }
     }

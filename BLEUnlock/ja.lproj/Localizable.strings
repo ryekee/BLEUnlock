@@ -71,7 +71,8 @@
 "panel_resume" = "監視を再開";
 "panel_rename" = "デバイス名を変更";
 "panel_save" = "保存";
-"panel_confirming" = "確認中";
+"panel_confirming" = "測定中";
+"panel_monitoring" = "監視中";
 
 "group_all" = "すべて (AND)";
 "group_any" = "いずれか (OR)";

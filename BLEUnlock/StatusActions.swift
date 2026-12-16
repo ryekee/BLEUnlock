@@ -71,18 +71,10 @@ final class PanelModel: ObservableObject {
 
     var signal: PanelSignal {
         let ble = app.ble
-        let readings = ble.ids.compactMap(ble.reading)
-        let confirmed = ble.hasValidSignal
-        let reading: (rssi: Int, ready: Bool)?
-        if ble.group.rule == .all {
-            reading = readings.count == ble.ids.count ? readings.min { $0.rssi < $1.rssi } : nil
-        } else {
-            reading = readings.max { $0.rssi < $1.rssi }
-        }
         return PanelSignal(powered: ble.centralMgr?.state == .poweredOn,
-                           selected: !ble.ids.isEmpty, present: ble.presence,
-                           confirmedNear: confirmed, paused: app.pausedUntil != nil,
-                           reading: reading.map { ($0.rssi, confirmed || !ble.presence) })
+                           present: ble.presence, confirmedNear: ble.hasValidSignal,
+                           paused: app.pausedUntil != nil, requireAll: ble.group.rule == .all,
+                           readings: ble.ids.map(ble.reading))
     }
 
     var deviceName: String {

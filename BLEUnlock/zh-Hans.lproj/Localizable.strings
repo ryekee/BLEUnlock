@@ -71,7 +71,8 @@
 "panel_resume" = "恢复监测";
 "panel_rename" = "重命名设备";
 "panel_save" = "保存";
-"panel_confirming" = "正在确认";
+"panel_confirming" = "采样中";
+"panel_monitoring" = "监测中";
 
 "group_all" = "全部在场 (AND)";
 "group_any" = "任一在场 (OR)";

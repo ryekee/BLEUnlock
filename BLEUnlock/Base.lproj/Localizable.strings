@@ -71,7 +71,8 @@
 "panel_resume" = "Resume Monitoring";
 "panel_rename" = "Rename Device";
 "panel_save" = "Save";
-"panel_confirming" = "Confirming";
+"panel_confirming" = "Sampling";
+"panel_monitoring" = "Monitoring";
 
 "group_all" = "All nearby (AND)";
 "group_any" = "Any nearby (OR)";

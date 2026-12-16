@@ -60,7 +60,9 @@ struct StatusPanel: View {
             Spacer(minLength: 0)
             switch signal {
             case .paused: badge(t("panel_paused"), .orange)
-            case .confirming: badge(t("panel_confirming"), .secondary)
+            case .confirming(_, let samples):
+                badge("\(t("panel_confirming")) \(samples)/\(SignalWindow.requiredSamples)", .secondary)
+            case .monitoring: badge(t("panel_monitoring"), .secondary)
             case .unavailable: badge(t("panel_bluetooth"), .orange)
             case .unconfigured: badge(t("device_not_set"), .secondary)
             case .waiting: badge(t("panel_waiting"), .secondary)
