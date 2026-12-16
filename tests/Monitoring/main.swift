@@ -93,6 +93,20 @@ editing.adjust(Thresholds(departure: -79, arrival: -59), for: watch, at: 7, dela
 check(editing.confirmed(at: 7) && editing.deadline == 33, "edit preserves samples and peer timer")
 check(editing.expire(at: 33)?.id == phone, "peer loss still occurs")
 
+check(Thresholds.choices == [-95, -90, -85, -80, -75, -70, -65, -60, -55, -50, -45, -40, -35, -30],
+      "five dBm options without legacy disable sentinels")
+for far in -99 ... -30 {
+    for near in far ... -30 {
+        let values = Thresholds(departure: far, arrival: near)
+        let awayChoices = Thresholds.choices.filter { $0 <= near }
+        let nearChoices = Thresholds.choices.filter { $0 >= far }
+        precondition(values.next(forDeparture: true, increasing: true) == awayChoices.first { $0 > far })
+        precondition(values.next(forDeparture: true, increasing: false) == awayChoices.last { $0 < far })
+        precondition(values.next(forDeparture: false, increasing: true) == nearChoices.first { $0 > near })
+        precondition(values.next(forDeparture: false, increasing: false) == nearChoices.last { $0 < near })
+    }
+}
+print("5 dBm threshold menus and both step directions verified for all 2485 saved pairs")
 let suite = "test.BLEUnlock." + UUID().uuidString
 let prefs = UserDefaults(suiteName: suite)!
 defer { prefs.removePersistentDomain(forName: suite) }
@@ -112,7 +126,7 @@ config.rule = .any
 config.save(Thresholds(departure: -79, arrival: -61), for: watch)
 config.prepare()
 check(config.ids == [watch, phone] && config.rule == .any, "ordered persistent selection")
-check(config.thresholds(for: watch).arrival == -61 && config.thresholds(for: phone).arrival == -66, "1 dBm edits")
+check(config.thresholds(for: watch).arrival == -61 && config.thresholds(for: phone).arrival == -66, "preserve prior 1 dBm edits")
 config.save(nil, for: watch)
 check(config.thresholds(for: watch) == Thresholds() && !prefs.bool(forKey: "autoLock"), "reset independent of actions")
 config.ids = []

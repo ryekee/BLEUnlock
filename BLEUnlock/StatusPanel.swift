@@ -188,7 +188,10 @@ struct StatusPanel: View {
         let limits = app.thresholds
         let value = model.threshold(departure: departure)
         let title = t(departure ? "departure_threshold" : "arrival_threshold")
-        let range = departure ? Thresholds.range.lowerBound...limits.arrival : limits.departure...Thresholds.range.upperBound
+        func adjust(increasing: Bool) -> (() -> Void)? {
+            guard let next = limits.next(forDeparture: departure, increasing: increasing) else { return nil }
+            return { value.wrappedValue = next }
+        }
         return HStack(spacing: 8) {
             Image(systemName: departure ? "arrow.up.right" : "arrow.down.left")
                 .foregroundColor(accent).frame(width: 16)
@@ -202,7 +205,9 @@ struct StatusPanel: View {
             }
             .buttonStyle(.plain)
             .fixedSize()
-            Stepper(title, value: value, in: range).labelsHidden().controlSize(.small)
+            Stepper(title, onIncrement: adjust(increasing: true), onDecrement: adjust(increasing: false))
+                .labelsHidden().controlSize(.small)
+                .accessibilityValue("\(value.wrappedValue) dBm")
         }
         .frame(minHeight: 36)
     }

@@ -810,7 +810,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     func constructRSSIMenu(_ menu: NSMenu, _ action: Selector) {
         menu.addItem(withTitle: t("closer"), action: nil, keyEquivalent: "")
-        for proximity in Thresholds.range.reversed() {
+        for proximity in Thresholds.choices.reversed() {
             let item = menu.addItem(withTitle: "\(proximity) dBm", action: action, keyEquivalent: "")
             item.tag = proximity
         }

@@ -128,12 +128,12 @@ extension AppDelegate {
     @objc func resetThresholds() { changeThresholds(nil) }
 
     @objc func setLockRSSI(_ item: NSMenuItem) {
-        guard Thresholds.range.contains(item.tag), item.tag <= thresholds.arrival else { return }
+        guard Thresholds.choices.contains(item.tag), item.tag <= thresholds.arrival else { return }
         changeThresholds(Thresholds(departure: item.tag, arrival: thresholds.arrival))
     }
 
     @objc func setUnlockRSSI(_ item: NSMenuItem) {
-        guard Thresholds.range.contains(item.tag), item.tag >= thresholds.departure else { return }
+        guard Thresholds.choices.contains(item.tag), item.tag >= thresholds.departure else { return }
         changeThresholds(Thresholds(departure: thresholds.departure, arrival: item.tag))
     }
 }

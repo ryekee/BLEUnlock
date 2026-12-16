@@ -10,9 +10,18 @@ enum GroupRule: String {
 }
 
 struct Thresholds: Equatable {
-    static let range = -99 ... -30
+    // Build 800 allowed 1 dBm edits. Preserve those values until the user adjusts them.
+    private static let range = -99 ... -30
+    static let choices = Array(stride(from: -95, through: -30, by: 5))
     let departure: Int
     let arrival: Int
+
+    func next(forDeparture: Bool, increasing: Bool) -> Int? {
+        let value = forDeparture ? departure : arrival
+        let next = increasing ? Self.choices.first { $0 > value } : Self.choices.last { $0 < value }
+        guard let next, forDeparture ? next <= arrival : next >= departure else { return nil }
+        return next
+    }
 
     init(departure: Int = -80, arrival: Int = -60) {
         // In older builds -100 and 1 doubled as action switches.
