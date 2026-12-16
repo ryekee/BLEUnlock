@@ -10,3 +10,5 @@ for pair in Wake:WakePolicy SignalWindow:SignalWindow Playback:PlaybackControlle
 done
 xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache BLEUnlock/{WakePolicy,SignalWindow}.swift tests/Scenario/main.swift -o .build/tests/scenario
 .build/tests/scenario
+xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache BLEUnlock/{MenuPolicy,SignalWindow}.swift tests/Menu/main.swift -o .build/tests/menu
+.build/tests/menu

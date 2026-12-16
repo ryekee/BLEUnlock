@@ -31,6 +31,12 @@ struct SignalWindow {
         return values.sorted()[1]
     }
 
+    /// The panel may still be open after samples expire but before the lock timeout.
+    func liveReading(at now: TimeInterval) -> (rssi: Int, ready: Bool)? {
+        guard fresh(at: now), let value = estimate else { return nil }
+        return (value, values.count == 3)
+    }
+
     func confirms(_ threshold: Int, at now: TimeInterval) -> Bool {
         guard fresh(at: now), values.count == 3,
               let last = values.last, let median = estimate else { return false }
