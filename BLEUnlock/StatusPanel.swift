@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct StatusPanel: View {
-    enum Page { case status, behavior, settings }
+    enum Page { case status, behavior, settings, events }
     @State private var page = Page.status
     @FocusState private var focusedPage: Page?
     @State private var editingName = false
@@ -21,6 +21,7 @@ struct StatusPanel: View {
         .fixedSize()
         .onExitCommand {
             if editingName { editingName = false }
+            else if page == .events { page = .status }
             else { app.menuPopover.close() }
         }
     }
@@ -37,7 +38,8 @@ struct StatusPanel: View {
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
             Group {
                 switch page {
-                case .status: status(signal)
+                case .status: status
+                case .events: EventPanel(model: model) { page = .status }
                 case .behavior: behavior
                 case .settings: settings
                 }
@@ -82,7 +84,8 @@ struct StatusPanel: View {
     }
 
     private func tab(_ id: Page, _ title: String, _ icon: String) -> some View {
-        Button {
+        let selected = page == id || (page == .events && id == .status)
+        return Button {
             editingName = false
             page = id
             if focusedPage != nil { focusedPage = id }
@@ -92,14 +95,14 @@ struct StatusPanel: View {
                 Text(title).lineLimit(1).minimumScaleFactor(0.85)
             }
             .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(page == id ? accent : .secondary)
+            .foregroundColor(selected ? accent : .secondary)
             .frame(maxWidth: .infinity, minHeight: 30)
-            .background(page == id ? accent.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .background(selected ? accent.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .focused($focusedPage, equals: id)
-        .accessibilityAddTraits(page == id ? .isSelected : [])
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func saveName() {
@@ -107,9 +110,10 @@ struct StatusPanel: View {
         editingName = false
     }
 
-    private var deviceRow: some View {
-        HStack(spacing: 10) {
-            if editingName {
+    private func deviceRow(_ row: DeviceListEntry) -> some View {
+        let focused = row.id == app.focusedDevice
+        return HStack(spacing: 6) {
+            if focused && editingName {
                 TextField(t("panel_rename"), text: $draft)
                     .focused($nameFocused)
                     .onAppear { nameFocused = true }
@@ -117,95 +121,190 @@ struct StatusPanel: View {
                 Button(t("cancel")) { editingName = false }
                 Button(t("panel_save"), action: saveName).buttonStyle(.borderedProminent)
             } else {
-                Button { model.pick(app.deviceMenu) } label: {
-                    HStack(spacing: 10) {
+                Button {
+                    editingName = false
+                    app.focusedDevice = row.id
+                    model.objectWillChange.send()
+                } label: {
+                    HStack(spacing: 7) {
                         Image(systemName: "antenna.radiowaves.left.and.right")
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundColor(accent)
-                            .frame(width: 38, height: 38)
-                            .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(t("device")).font(.caption).foregroundColor(.secondary)
-                            Text(verbatim: model.deviceName).font(.headline).lineLimit(1).truncationMode(.middle)
-                        }
-                        Spacer(minLength: 0)
-                        chevron
+                            .foregroundColor(focused ? accent : .secondary)
+                        Text(verbatim: row.name).fontWeight(focused ? .semibold : .regular)
+                            .lineLimit(1).truncationMode(.middle)
+                        Spacer(minLength: 2)
+                        Circle().fill(ble.isNear(row.id) ? Color.green : Color.secondary.opacity(0.4))
+                            .frame(width: 6, height: 6).accessibilityHidden(true)
+                        Text(verbatim: row.rssi.map { "\($0) dBm" } ?? "—")
+                            .font(.callout.monospacedDigit()).foregroundColor(.secondary).fixedSize()
                     }
-                    .contentShape(Rectangle())
+                    .frame(minHeight: 34).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(t("panel_choose"))
-                .disabled(app.pausedUntil != nil)
-                if ble.monitoredUUID != nil {
+                .accessibilityAddTraits(focused ? .isSelected : [])
+                .help(row.name)
+                if focused {
                     Button {
                         draft = model.deviceName
                         editingName = true
                     } label: {
-                        Label(t("panel_rename"), systemImage: "pencil")
-                            .labelStyle(.iconOnly).frame(width: 24, height: 28)
+                        Label(t("panel_rename"), systemImage: "pencil").labelStyle(.iconOnly)
+                            .frame(width: 20, height: 26)
                     }
-                    .buttonStyle(.plain)
-                    .help(t("panel_rename"))
+                    .buttonStyle(.plain).help(t("panel_rename"))
+                    Button {
+                        app.removeFocusedDevice()
+                        model.objectWillChange.send()
+                    } label: {
+                        Label(t("remove_device"), systemImage: "minus.circle").labelStyle(.iconOnly)
+                            .frame(width: 20, height: 26)
+                    }
+                    .buttonStyle(.plain).help(t("remove_device"))
                 }
             }
         }
-        .frame(minHeight: 38)
-        .padding(.vertical, 7)
+        .frame(minHeight: 36)
+        .padding(.horizontal, 6)
+        .background(focused && ble.ids.count > 1 ? accent.opacity(0.1) : .clear,
+                    in: RoundedRectangle(cornerRadius: 7))
+        .padding(.horizontal, -6)
     }
 
-    private func status(_ signal: PanelSignal) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    @ViewBuilder private var deviceList: some View {
+        let rows = app.deviceRows()
+        if rows.count > 3 {
+            ScrollView {
+                VStack(spacing: 0) { ForEach(rows) { deviceRow($0) } }
+                    .padding(.trailing, 6)
+            }
+            .frame(height: 114)
+        } else {
+            ForEach(rows) { deviceRow($0) }
+        }
+    }
+
+    private func thresholdRow(departure: Bool) -> some View {
+        let limits = app.thresholds
+        let value = model.threshold(departure: departure)
+        let title = t(departure ? "departure_threshold" : "arrival_threshold")
+        let range = departure ? Thresholds.range.lowerBound...limits.arrival : limits.departure...Thresholds.range.upperBound
+        return HStack(spacing: 8) {
+            Image(systemName: departure ? "arrow.up.right" : "arrow.down.left")
+                .foregroundColor(accent).frame(width: 16)
+            Text(title).lineLimit(2)
+            Spacer(minLength: 0)
+            Button { model.pick(departure ? app.lockRSSIMenu : app.unlockRSSIMenu) } label: {
+                HStack(spacing: 4) {
+                    Text(verbatim: "\(value.wrappedValue) dBm").monospacedDigit()
+                    chevron
+                }
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            Stepper(title, value: value, in: range).labelsHidden().controlSize(.small)
+        }
+        .frame(minHeight: 36)
+    }
+
+    private var status: some View {
+        VStack(alignment: .leading, spacing: 10) {
             card {
-                deviceRow
-                if let reading = signal.reading {
-                    Divider()
-                    HStack {
-                        Text(t("panel_signal"))
-                        Text(ble.activeModeTimer != nil ? t("panel_active") : t("panel_passive"))
-                            .font(.caption).foregroundColor(.secondary)
-                        Spacer()
-                        Text(verbatim: "\(reading) dBm").monospacedDigit().fontWeight(.semibold)
+                HStack {
+                    Text(t("monitored_devices")).font(.headline)
+                    Spacer()
+                    Button {
+                        editingName = false
+                        model.pick(app.deviceMenu)
+                    } label: {
+                        Label(t("add_device"), systemImage: "plus")
                     }
-                    .padding(.top, 10)
-                    ProgressView(value: signal.fraction)
-                        .tint(accent).padding(.top, 5).padding(.bottom, 9)
-                        .accessibilityHidden(true)
+                    .disabled(app.pausedUntil != nil)
+                }
+                .frame(minHeight: 34)
+                if !ble.ids.isEmpty {
+                    Divider()
+                    deviceList
+                }
+                if ble.ids.count > 1 {
+                    Picker(t("monitored_devices"), selection: model.rule) {
+                        Text(t("group_all")).tag(GroupRule.all)
+                        Text(t("group_any")).tag(GroupRule.any)
+                    }
+                    .labelsHidden().pickerStyle(.segmented).padding(.vertical, 6)
                 }
             }
 
-            card {
-                choice(t("panel_lock"), "lock", threshold(ble.lockRSSI, ble.LOCK_DISABLED), app.lockRSSIMenu)
-                Divider()
-                let wakeOnly = app.prefs.bool(forKey: "wakeWithoutUnlocking")
-                let wakeOff = wakeOnly && !app.prefs.bool(forKey: "wakeOnProximity")
-                let value = threshold(ble.unlockRSSI, ble.UNLOCK_DISABLED)
-                choice(wakeOnly ? t("panel_wake") : t("panel_unlock"), wakeOnly ? "sun.max" : "lock.open",
-                       wakeOff && ble.unlockRSSI != ble.UNLOCK_DISABLED ? "\(t("panel_off")) · \(value)" : value,
-                       app.unlockRSSIMenu)
+            if let id = app.focusedDevice {
+                card {
+                    let reading = ble.reading(id)
+                    HStack {
+                        Text(t("panel_signal"))
+                        if let reading {
+                            Text(t(ble.isActive(id) ? "panel_active" : "panel_passive"))
+                                .font(.caption).foregroundColor(.secondary)
+                            Spacer()
+                            ProgressView(value: Double(min(-30, max(-100, reading.rssi)) + 100) / 70)
+                                .tint(accent).frame(maxWidth: 164).accessibilityHidden(true)
+                        } else {
+                            Spacer()
+                            Text(t(ble.monitoringPaused ? "panel_paused" : "not_detected"))
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                    }
+                    .frame(minHeight: 32)
+                    Divider()
+                    thresholdRow(departure: true)
+                    Divider()
+                    thresholdRow(departure: false)
+                    Divider()
+                    Button(t("reset_thresholds")) {
+                        app.resetThresholds()
+                        model.objectWillChange.send()
+                    }
+                    .controlSize(.small).frame(minHeight: 32)
+                    .disabled(app.thresholds == Thresholds())
+                }
+                Text(t("panel_signal_hint")).font(.caption).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(t("panel_signal_hint")).font(.caption).foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            card {
+                row(t("recent_events"), "clock.arrow.circlepath", nil, isMenu: false) {
+                    editingName = false
+                    page = .events
+                }
+            }
         }
     }
 
     private var behavior: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             card {
+                toggle(t("panel_lock"), #selector(AppDelegate.toggleAutoLock))
+                Divider()
                 choice(t("lock_delay"), "timer", duration(ble.proximityTimeout, app.lockDelayMenu), app.lockDelayMenu)
                 Divider()
                 choice(t("timeout"), "antenna.radiowaves.left.and.right",
                        duration(ble.signalTimeout, app.timeoutMenu), app.timeoutMenu)
+                Divider()
+                toggle(t("use_screensaver_to_lock"), #selector(AppDelegate.toggleUseScreensaver))
+                Divider()
+                toggle(t("sleep_display"), #selector(AppDelegate.toggleSleepDisplay))
+                    .disabled(app.prefs.bool(forKey: "screensaver"))
+            }
+            card {
+                toggle(t("pause_now_playing"), #selector(AppDelegate.togglePauseNowPlaying))
+                Divider()
+                toggle(t("notify_departure"), #selector(AppDelegate.toggleNotification))
+                Divider()
+                toggle(t("run_departure_script"), #selector(AppDelegate.toggleDepartureScript))
             }
             card {
                 toggle(t("wake_on_proximity"), #selector(AppDelegate.toggleWakeOnProximity))
                 Divider()
                 toggle(t("wake_without_unlocking"), #selector(AppDelegate.toggleWakeWithoutUnlocking))
                 Divider()
-                toggle(t("pause_now_playing"), #selector(AppDelegate.togglePauseNowPlaying))
-                Divider()
-                toggle(t("use_screensaver_to_lock"), #selector(AppDelegate.toggleUseScreensaver))
-                Divider()
-                toggle(t("sleep_display"), #selector(AppDelegate.toggleSleepDisplay))
+                toggle(t("require_user_input"), #selector(AppDelegate.toggleRequireInput))
+                    .disabled(app.prefs.bool(forKey: "wakeWithoutUnlocking"))
+                    .help(t("input_help"))
             }
         }
     }
@@ -247,7 +346,7 @@ struct StatusPanel: View {
                     Label(t("panel_resume"), systemImage: "play.fill").labelStyle(.iconOnly)
                 }
                 .help(t("panel_resume"))
-            } else if ble.monitoredUUID != nil {
+            } else if !ble.ids.isEmpty {
                 Menu {
                     ForEach([5, 15, 30, 60], id: \.self) { minutes in
                         Button("\(minutes) " + t("minutes")) { model.pause(minutes: minutes) }
@@ -278,10 +377,6 @@ struct StatusPanel: View {
             .font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
     }
 
-    private func threshold(_ value: Int, _ disabled: Int) -> String {
-        value == disabled ? t("panel_off") : "\(value) dBm"
-    }
-
     private func duration(_ value: Double, _ menu: NSMenu) -> String {
         menu.item(withTag: Int(value))?.title ?? "\(Int(value)) \(t("seconds"))"
     }
@@ -291,7 +386,7 @@ struct StatusPanel: View {
             Text(title).frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .toggleStyle(.switch).controlSize(.small).font(.body).frame(minHeight: 37)
+        .toggleStyle(.switch).controlSize(.small).font(.body).frame(minHeight: 32)
         .accessibilityLabel(title)
     }
 
@@ -316,7 +411,7 @@ struct StatusPanel: View {
                 if isMenu { chevron }
                 else { Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary) }
             }
-            .frame(minHeight: 38).contentShape(Rectangle())
+            .frame(minHeight: 34).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

@@ -43,6 +43,9 @@ extension AppDelegate: NSPopoverDelegate {
     }
 
     func pauseMonitoring(for seconds: TimeInterval) {
+        if (seconds > 0) != (pausedUntil != nil) {
+            events.record(seconds > 0 ? "event_paused" : "event_resumed")
+        }
         pauseTimer?.invalidate()
         pauseTimer = nil
         cancelUnlockAttempt(reason: "pause-change")
@@ -68,26 +71,50 @@ final class PanelModel: ObservableObject {
 
     var signal: PanelSignal {
         let ble = app.ble
+        let readings = ble.ids.compactMap(ble.reading)
+        let confirmed = ble.hasValidSignal
+        let reading: (rssi: Int, ready: Bool)?
+        if ble.group.rule == .all {
+            reading = readings.count == ble.ids.count ? readings.min { $0.rssi < $1.rssi } : nil
+        } else {
+            reading = readings.max { $0.rssi < $1.rssi }
+        }
         return PanelSignal(powered: ble.centralMgr?.state == .poweredOn,
-                           selected: ble.monitoredUUID != nil, present: ble.presence,
-                           confirmedNear: ble.hasValidSignal, paused: app.pausedUntil != nil,
-                           reading: ble.liveReading)
+                           selected: !ble.ids.isEmpty, present: ble.presence,
+                           confirmedNear: confirmed, paused: app.pausedUntil != nil,
+                           reading: reading.map { ($0.rssi, confirmed || !ble.presence) })
     }
 
     var deviceName: String {
-        guard let uuid = app.ble.monitoredUUID else { return t("panel_choose") }
+        guard let uuid = app.focusedDevice else { return t("panel_choose") }
         return app.prefs.string(forKey: "alias." + uuid.uuidString)
-            ?? app.prefs.string(forKey: "name." + uuid.uuidString)
-            ?? app.ble.monitoredPeripheral?.name
-            ?? t("panel_monitored")
+            ?? app.rawDeviceName(uuid) ?? ""
     }
 
     func renameDevice(_ draft: String) {
-        guard let uuid = app.ble.monitoredUUID else { return }
+        guard let uuid = app.focusedDevice else { return }
         let name = String(draft.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
         app.prefs.set(name.isEmpty ? nil : name, forKey: "alias." + uuid.uuidString)
-        if let device = app.ble.devices[uuid] { app.updateDevice(device: device) }
         objectWillChange.send()
+    }
+
+    var rule: Binding<GroupRule> {
+        Binding(get: { self.app.ble.group.rule }, set: {
+            self.app.changeRule($0)
+            self.objectWillChange.send()
+        })
+    }
+
+    func threshold(departure: Bool) -> Binding<Int> {
+        Binding(get: {
+            let pair = self.app.thresholds
+            return departure ? pair.departure : pair.arrival
+        }, set: { value in
+            let pair = self.app.thresholds
+            self.app.changeThresholds(Thresholds(departure: departure ? value : pair.departure,
+                                                 arrival: departure ? pair.arrival : value))
+            self.objectWillChange.send()
+        })
     }
 
     func pause(minutes: Int) {
