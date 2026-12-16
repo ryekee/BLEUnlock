@@ -25,7 +25,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     var connected = false
     var userNotification: NSUserNotification?
     let playback = PlaybackController()
-    let panel = StatusPanel()
+    let menuPopover = NSPopover()
+    var statusClickDismissal: TimeInterval?
     var pauseTimer: Timer?
     var pausedUntil: Date?
     var aboutBox: AboutBox? = nil
@@ -115,7 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         } else {
             desc = device.description
         }
-        return String(format: "%@ (%ddBm)", desc, device.rssi)
+        return String(format: "%@ (%d dBm)", desc, device.rssi)
     }
     
     func newDevice(device: Device) {
@@ -148,13 +149,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         previouslyConfirmed = confirmed
         if let r = rssi {
             lastRSSI = r
-            monitorMenuItem?.title = String(format:"%ddBm", r) + (active ? " (Active)" : "")
+            monitorMenuItem?.title = "\(r) dBm · " + (active ? t("panel_active") : t("panel_passive"))
             if (!connected) {
                 connected = true
                 statusItem.button?.image = NSImage(named: "StatusBarConnected")
             }
         } else {
-            monitorMenuItem?.title = t("not_detected")
+            monitorMenuItem?.title = ble.monitoredUUID == nil ? t("device_not_set") : t("not_detected")
             if (connected) {
                 connected = false
                 statusItem.button?.image = NSImage(named: "StatusBarDisconnected")
@@ -812,7 +813,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     func constructRSSIMenu(_ menu: NSMenu, _ action: Selector) {
         menu.addItem(withTitle: t("closer"), action: nil, keyEquivalent: "")
         for proximity in stride(from: -30, to: -100, by: -5) {
-            let item = menu.addItem(withTitle: String(format: "%ddBm", proximity), action: action, keyEquivalent: "")
+            let item = menu.addItem(withTitle: "\(proximity) dBm", action: action, keyEquivalent: "")
             item.tag = proximity
         }
         menu.addItem(withTitle: t("farther"), action: nil, keyEquivalent: "")
@@ -916,14 +917,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         mainMenu.addItem(NSMenuItem.separator())
         mainMenu.addItem(withTitle: t("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         for menu in [mainMenu, lockRSSIMenu, unlockRSSIMenu, timeoutMenu, lockDelayMenu] {
-            for entry in menu.items where entry.action != nil && entry.action != #selector(NSApplication.terminate(_:)) {
-                entry.target = self
+            for entry in menu.items where entry.action != nil && !entry.hasSubmenu {
+                entry.target = entry.action == #selector(NSApplication.terminate(_:)) ? NSApp : self
             }
         }
         if let button = statusItem.button {
             button.target = self
             button.action = #selector(statusClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.setAccessibilityLabel(Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            menuPopover.delegate = self
+            menuPopover.behavior = .transient
+            menuPopover.animates = false
         }
     }
 

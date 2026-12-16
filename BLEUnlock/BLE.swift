@@ -139,7 +139,7 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private(set) var monitoringPaused = false
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
     private var nearThreshold: Int { unlockRSSI == UNLOCK_DISABLED ? lockRSSI : unlockRSSI }
-    var estimatedRSSI: Int? { signal.estimate }
+    var liveReading: (rssi: Int, ready: Bool)? { signal.liveReading(at: now) }
     var hasValidSignal: Bool {
         !monitoringPaused && centralMgr.state == .poweredOn && signal.confirms(nearThreshold, at: now)
     }
