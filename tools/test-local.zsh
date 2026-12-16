@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "${0:A:h:h}"
 zsh tools/test-macos27.zsh
-for pair in Wake:WakePolicy SignalWindow:SignalWindow Playback:PlaybackController; do
+for pair in Wake:WakePolicy SignalWindow:SignalWindow Playback:PlaybackController DeviceList:DeviceList; do
     suite=${pair%:*}
     sourceName=${pair#*:}
     xcrun swiftc -swift-version 5 -module-cache-path .build/tests/module-cache "BLEUnlock/$sourceName.swift" "tests/$suite/main.swift" -o ".build/tests/$suite"
