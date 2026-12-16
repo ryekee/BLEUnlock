@@ -19,13 +19,13 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.14.0</string>
 	<key>CFBundleVersion</key>
-	<string>799</string>
+	<string>800</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Pause Music or Spotify on lock and resume the same track on unlock.</string>
+	<string>Pause Music or Spotify when you leave and resume the same track when you return.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>BLEUnlock uses Bluetooth to detect devices.</string>
 	<key>NSHumanReadableCopyright</key>
