@@ -30,9 +30,9 @@ struct StatusPanel: View {
         VStack(spacing: 14) {
             header(signal)
             HStack(spacing: 2) {
-                tab(.status, t("panel_status"), "waveform")
-                tab(.behavior, t("panel_behavior"), "slider.horizontal.3")
-                tab(.settings, t("panel_settings"), "gearshape")
+                tab(.status, t("panel_status"), .status)
+                tab(.behavior, t("panel_behavior"), .behavior)
+                tab(.settings, t("panel_settings"), .settings)
             }
             .padding(3)
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
@@ -85,7 +85,7 @@ struct StatusPanel: View {
         .background(color.opacity(0.12), in: Capsule())
     }
 
-    private func tab(_ id: Page, _ title: String, _ icon: String) -> some View {
+    private func tab(_ id: Page, _ title: String, _ icon: PanelIcon) -> some View {
         let selected = page == id || (page == .events && id == .status)
         return Button {
             editingName = false
@@ -93,7 +93,7 @@ struct StatusPanel: View {
             if focusedPage != nil { focusedPage = id }
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon)
+                icon.image()
                 Text(title).lineLimit(1).minimumScaleFactor(0.85)
             }
             .font(.system(size: 12, weight: .semibold))
@@ -129,7 +129,7 @@ struct StatusPanel: View {
                     model.objectWillChange.send()
                 } label: {
                     HStack(spacing: 7) {
-                        Image(systemName: "antenna.radiowaves.left.and.right")
+                        PanelIcon.bluetooth.image()
                             .foregroundColor(focused ? accent : .secondary)
                         Text(verbatim: row.name).fontWeight(focused ? .semibold : .regular)
                             .lineLimit(1).truncationMode(.middle)
@@ -149,7 +149,7 @@ struct StatusPanel: View {
                         draft = model.deviceName
                         editingName = true
                     } label: {
-                        Label(t("panel_rename"), systemImage: "pencil").labelStyle(.iconOnly)
+                        PanelIcon.pencil.label(t("panel_rename")).labelStyle(.iconOnly)
                             .frame(width: 20, height: 26)
                     }
                     .buttonStyle(.plain).help(t("panel_rename"))
@@ -157,7 +157,7 @@ struct StatusPanel: View {
                         app.removeFocusedDevice()
                         model.objectWillChange.send()
                     } label: {
-                        Label(t("remove_device"), systemImage: "minus.circle").labelStyle(.iconOnly)
+                        PanelIcon.remove.label(t("remove_device")).labelStyle(.iconOnly)
                             .frame(width: 20, height: 26)
                     }
                     .buttonStyle(.plain).help(t("remove_device"))
@@ -193,7 +193,7 @@ struct StatusPanel: View {
             return { value.wrappedValue = next }
         }
         return HStack(spacing: 8) {
-            Image(systemName: departure ? "arrow.up.right" : "arrow.down.left")
+            (departure ? PanelIcon.away : .nearby).image()
                 .foregroundColor(accent).frame(width: 16)
             Text(title).lineLimit(2)
             Spacer(minLength: 0)
@@ -222,7 +222,7 @@ struct StatusPanel: View {
                         editingName = false
                         model.pick(app.deviceMenu)
                     } label: {
-                        Label(t("add_device"), systemImage: "plus")
+                        PanelIcon.plus.label(t("add_device"))
                     }
                     .disabled(app.pausedUntil != nil)
                 }
@@ -244,6 +244,7 @@ struct StatusPanel: View {
                 card {
                     let reading = ble.reading(id)
                     HStack {
+                        PanelIcon.signal.image().foregroundColor(.secondary)
                         Text(t("panel_signal"))
                         if let reading {
                             Text(t(ble.isActive(id) ? "panel_active" : "panel_passive"))
@@ -263,9 +264,11 @@ struct StatusPanel: View {
                     Divider()
                     thresholdRow(departure: false)
                     Divider()
-                    Button(t("reset_thresholds")) {
+                    Button {
                         app.resetThresholds()
                         model.objectWillChange.send()
+                    } label: {
+                        PanelIcon.reset.label(t("reset_thresholds"), size: 14)
                     }
                     .controlSize(.small).frame(minHeight: 32)
                     .disabled(app.thresholds == Thresholds())
@@ -274,7 +277,7 @@ struct StatusPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             card {
-                row(t("recent_events"), "clock.arrow.circlepath", nil, isMenu: false) {
+                row(t("recent_events"), .history, nil, isMenu: false) {
                     editingName = false
                     page = .events
                 }
@@ -285,31 +288,31 @@ struct StatusPanel: View {
     private var behavior: some View {
         VStack(spacing: 10) {
             card {
-                toggle(t("panel_lock"), #selector(AppDelegate.toggleAutoLock))
+                toggle(t("panel_lock"), .lock, #selector(AppDelegate.toggleAutoLock))
                 Divider()
-                choice(t("lock_delay"), "timer", duration(ble.proximityTimeout, app.lockDelayMenu), app.lockDelayMenu)
+                choice(t("lock_delay"), .timer, duration(ble.proximityTimeout, app.lockDelayMenu), app.lockDelayMenu)
                 Divider()
-                choice(t("timeout"), "antenna.radiowaves.left.and.right",
+                choice(t("timeout"), .antenna,
                        duration(ble.signalTimeout, app.timeoutMenu), app.timeoutMenu)
                 Divider()
-                toggle(t("use_screensaver_to_lock"), #selector(AppDelegate.toggleUseScreensaver))
+                toggle(t("use_screensaver_to_lock"), .monitor, #selector(AppDelegate.toggleUseScreensaver))
                 Divider()
-                toggle(t("sleep_display"), #selector(AppDelegate.toggleSleepDisplay))
+                toggle(t("sleep_display"), .moon, #selector(AppDelegate.toggleSleepDisplay))
                     .disabled(app.prefs.bool(forKey: "screensaver"))
             }
             card {
-                toggle(t("pause_now_playing"), #selector(AppDelegate.togglePauseNowPlaying))
+                toggle(t("pause_now_playing"), .music, #selector(AppDelegate.togglePauseNowPlaying))
                 Divider()
-                toggle(t("notify_departure"), #selector(AppDelegate.toggleNotification))
+                toggle(t("notify_departure"), .bell, #selector(AppDelegate.toggleNotification))
                 Divider()
-                toggle(t("run_departure_script"), #selector(AppDelegate.toggleDepartureScript))
+                toggle(t("run_departure_script"), .terminal, #selector(AppDelegate.toggleDepartureScript))
             }
             card {
-                toggle(t("wake_on_proximity"), #selector(AppDelegate.toggleWakeOnProximity))
+                toggle(t("wake_on_proximity"), .sun, #selector(AppDelegate.toggleWakeOnProximity))
                 Divider()
-                toggle(t("wake_without_unlocking"), #selector(AppDelegate.toggleWakeWithoutUnlocking))
+                toggle(t("wake_without_unlocking"), .wakeOnly, #selector(AppDelegate.toggleWakeWithoutUnlocking))
                 Divider()
-                toggle(t("require_user_input"), #selector(AppDelegate.toggleRequireInput))
+                toggle(t("require_user_input"), .keyboard, #selector(AppDelegate.toggleRequireInput))
                     .disabled(app.prefs.bool(forKey: "wakeWithoutUnlocking"))
                     .help(t("input_help"))
             }
@@ -319,25 +322,25 @@ struct StatusPanel: View {
     private var settings: some View {
         VStack(spacing: 12) {
             card {
-                toggle(t("passive_mode"), #selector(AppDelegate.togglePassiveMode))
+                toggle(t("passive_mode"), .radar, #selector(AppDelegate.togglePassiveMode))
                 Divider()
-                action(t("set_rssi_threshold"), "dot.radiowaves.left.and.right", "\(ble.thresholdRSSI) dBm",
+                action(t("set_rssi_threshold"), .signal, "\(ble.thresholdRSSI) dBm",
                        app.setRSSIThreshold)
             }
             card {
-                toggle(t("launch_at_login"), #selector(AppDelegate.toggleLaunchAtLogin))
+                toggle(t("launch_at_login"), .login, #selector(AppDelegate.toggleLaunchAtLogin))
                 Divider()
-                action(t("set_password"), "key", nil, app.askPassword)
+                action(t("set_password"), .key, nil, app.askPassword)
                 Divider()
-                action(t("unlock_permissions"), "hand.raised", nil, app.showUnlockPermissions)
+                action(t("unlock_permissions"), .permissions, nil, app.showUnlockPermissions)
                 Divider()
-                toggle(t("allow_platform_sso_unlock"), #selector(AppDelegate.togglePlatformSSOUnlock))
+                toggle(t("allow_platform_sso_unlock"), .account, #selector(AppDelegate.togglePlatformSSOUnlock))
                     .help(t("platform_sso_unlock_help"))
             }
             card {
-                toggle(t("diagnostics"), #selector(AppDelegate.toggleDiagnostics))
+                toggle(t("diagnostics"), .activity, #selector(AppDelegate.toggleDiagnostics))
                 Divider()
-                action(t("about"), "info.circle", nil, app.showAboutBox)
+                action(t("about"), .info, nil, app.showAboutBox)
             }
         }
     }
@@ -345,12 +348,12 @@ struct StatusPanel: View {
     private var footer: some View {
         HStack(spacing: 10) {
             Button { model.perform(app.lockNow) } label: {
-                Label(t("lock_now"), systemImage: "lock.fill").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
+                PanelIcon.lock.label(t("lock_now")).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             if app.pausedUntil != nil {
                 Button { model.pause(minutes: 0) } label: {
-                    Label(t("panel_resume"), systemImage: "play.fill").labelStyle(.iconOnly)
+                    PanelIcon.play.label(t("panel_resume")).labelStyle(.iconOnly)
                 }
                 .help(t("panel_resume"))
             } else if !ble.ids.isEmpty {
@@ -359,13 +362,13 @@ struct StatusPanel: View {
                         Button("\(minutes) " + t("minutes")) { model.pause(minutes: minutes) }
                     }
                 } label: {
-                    Label(t("panel_pause"), systemImage: "pause.fill").labelStyle(.iconOnly)
+                    PanelIcon.pause.label(t("panel_pause")).labelStyle(.iconOnly)
                 }
                 .fixedSize()
                 .help(t("panel_pause"))
             }
             Button { model.perform { NSApp.terminate(nil) } } label: {
-                Label(t("quit"), systemImage: "power").labelStyle(.iconOnly)
+                PanelIcon.power.label(t("quit")).labelStyle(.iconOnly)
             }
             .help(t("quit"))
         }
@@ -380,43 +383,47 @@ struct StatusPanel: View {
     }
 
     private var chevron: some View {
-        Image(systemName: "chevron.up.chevron.down")
-            .font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
+        PanelIcon.choice.image(13).foregroundColor(.secondary)
     }
 
     private func duration(_ value: Double, _ menu: NSMenu) -> String {
         menu.item(withTag: Int(value))?.title ?? "\(Int(value)) \(t("seconds"))"
     }
 
-    private func toggle(_ title: String, _ action: Selector) -> some View {
+    private func rowLabel(_ title: String, _ icon: PanelIcon) -> some View {
+        HStack(spacing: 8) {
+            icon.image(17).foregroundColor(.secondary)
+            Text(title).fixedSize(horizontal: false, vertical: true).padding(.vertical, 4)
+        }
+    }
+
+    private func toggle(_ title: String, _ icon: PanelIcon, _ action: Selector) -> some View {
         Toggle(isOn: model.binding(action)) {
-            Text(title).frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
+            rowLabel(title, icon).frame(maxWidth: .infinity, alignment: .leading)
         }
         .toggleStyle(.switch).controlSize(.small).font(.body).frame(minHeight: 32)
         .accessibilityLabel(title)
     }
 
-    private func choice(_ title: String, _ icon: String, _ value: String, _ menu: NSMenu) -> some View {
+    private func choice(_ title: String, _ icon: PanelIcon, _ value: String, _ menu: NSMenu) -> some View {
         row(title, icon, value, isMenu: true) { model.pick(menu) }
     }
 
-    private func action(_ title: String, _ icon: String, _ value: String?, _ action: @escaping () -> Void) -> some View {
+    private func action(_ title: String, _ icon: PanelIcon, _ value: String?, _ action: @escaping () -> Void) -> some View {
         row(title, icon, value, isMenu: false) { model.perform(action) }
     }
 
-    private func row(_ title: String, _ icon: String, _ value: String?, isMenu: Bool,
+    private func row(_ title: String, _ icon: PanelIcon, _ value: String?, isMenu: Bool,
                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon).foregroundColor(.secondary).frame(width: 18)
-                Text(title).fixedSize(horizontal: false, vertical: true)
+                rowLabel(title, icon)
                 Spacer(minLength: 0)
                 if let value = value {
                     Text(value).monospacedDigit().foregroundColor(.secondary).fixedSize()
                 }
                 if isMenu { chevron }
-                else { Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary) }
+                else { PanelIcon.forward.image(12).foregroundColor(.secondary) }
             }
             .frame(minHeight: 34).contentShape(Rectangle())
         }

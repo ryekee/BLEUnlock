@@ -86,7 +86,7 @@
 
 "run_departure_script" = "Run Script When Away";
 "notify_departure" = "Notify When Away";
-"require_user_input" = "Require a Key Press or Click to Unlock";
+"require_user_input" = "Press a Key or Click to Unlock";
 "input_help" = "Once the device is nearby, press a key or click to try to unlock. Wake Only keeps the Mac locked.";
 
 "recent_events" = "Recent Events";
