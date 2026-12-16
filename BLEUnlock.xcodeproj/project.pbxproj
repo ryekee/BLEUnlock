@@ -13,6 +13,7 @@
 		D12700020000000000000003 /* PlaybackController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12700020000000000000004 /* PlaybackController.swift */; };
 		D12700060000000000000003 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12700060000000000000004 /* LoginItem.swift */; };
 		D22700000000000000000003 /* ProximityGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22700000000000000000004 /* ProximityGroup.swift */; };
+		D22700010000000000000003 /* AutomationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22700010000000000000004 /* AutomationPolicy.swift */; };
 		D12700050000000000000003 /* MenuPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12700050000000000000004 /* MenuPolicy.swift */; };
 		D12700030000000000000003 /* StatusPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12700030000000000000004 /* StatusPanel.swift */; };
 		D12700010000000000000003 /* SignalWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12700010000000000000004 /* SignalWindow.swift */; };
@@ -56,6 +57,7 @@
 		D12700020000000000000004 /* PlaybackController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackController.swift; sourceTree = "<group>"; };
 		D12700060000000000000004 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
 		D22700000000000000000004 /* ProximityGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProximityGroup.swift; sourceTree = "<group>"; };
+		D22700010000000000000004 /* AutomationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationPolicy.swift; sourceTree = "<group>"; };
 		D12700050000000000000004 /* MenuPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPolicy.swift; sourceTree = "<group>"; };
 		D12700030000000000000004 /* StatusPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusPanel.swift; sourceTree = "<group>"; };
 		D12700010000000000000004 /* SignalWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalWindow.swift; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				D12700020000000000000004 /* PlaybackController.swift */,
 				D12700060000000000000004 /* LoginItem.swift */,
 				D22700000000000000000004 /* ProximityGroup.swift */,
+				D22700010000000000000004 /* AutomationPolicy.swift */,
 				D12700050000000000000004 /* MenuPolicy.swift */,
 				D12700030000000000000004 /* StatusPanel.swift */,
 				D12700010000000000000004 /* SignalWindow.swift */,
@@ -341,6 +344,7 @@
 				D12700020000000000000003 /* PlaybackController.swift in Sources */,
 				D12700060000000000000003 /* LoginItem.swift in Sources */,
 				D22700000000000000000003 /* ProximityGroup.swift in Sources */,
+				D22700010000000000000003 /* AutomationPolicy.swift in Sources */,
 				D12700050000000000000003 /* MenuPolicy.swift in Sources */,
 				D12700030000000000000003 /* StatusPanel.swift in Sources */,
 				D12700010000000000000003 /* SignalWindow.swift in Sources */,

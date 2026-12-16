@@ -124,6 +124,39 @@ check(Thresholds(departure: -100, arrival: -95).arrival == -95, "legacy extreme"
 check(Thresholds(departure: -45, arrival: 1).departure == -45, "disabled unlock must not lose lock threshold")
 check(Thresholds(departure: -50, arrival: -75) == Thresholds(), "invalid pair")
 
+for mask in 0..<16 {
+    prefs.set(mask & 1 != 0, forKey: "autoLock")
+    prefs.set(mask & 2 != 0, forKey: "pauseItunes")
+    prefs.set(mask & 4 != 0, forKey: "notifyDeparture")
+    prefs.set(mask & 8 != 0, forKey: "runDepartureScript")
+    for locked in [nil, true, false] as [Bool?] {
+        let actions = DepartureActions(prefs: prefs, locked: locked)
+        check(actions.lock == (mask & 1 != 0 && locked == false) &&
+              actions.pause == (mask & 2 != 0) && actions.notify == (mask & 4 != 0) &&
+              actions.script == (mask & 8 != 0), "independent departure actions")
+    }
+}
+
+let baseline = InputCounts(keys: 44, left: 1, right: 2, other: 0)
+for counts in [InputCounts(keys: 45, left: 1, right: 2, other: 0),
+               InputCounts(keys: 44, left: 2, right: 2, other: 0),
+               InputCounts(keys: 44, left: 1, right: 3, other: 0),
+               InputCounts(keys: 44, left: 1, right: 2, other: 1)] {
+    var gate = InteractionGate()
+    check(!gate.observe(baseline, at: 1, displayAwake: true) && gate.isWaiting, "ignore pre-arrival input")
+    check(!gate.observe(baseline, at: 2, displayAwake: true) && !gate.allows(at: 2), "no new interaction")
+    var delayed = gate
+    check(!delayed.observe(counts, at: 8, displayAwake: true, inputAge: 5), "ignore an old HID event after a polling gap")
+    check(!gate.observe(counts, at: 3, displayAwake: false), "display asleep")
+    var stale = gate
+    check(!stale.observe(counts, at: 300, displayAwake: true), "old sleeping click cannot unlock")
+    check(gate.observe(counts, at: 4, displayAwake: true) && gate.allows(at: 5), "new key or click")
+    check(!gate.allows(at: 11), "expired consent")
+    gate.finish()
+    check(!gate.allows(at: 5) && !gate.observe(counts, at: 6, displayAwake: true), "one attempt")
+    gate.reset()
+    check(!gate.observe(counts, at: 8, displayAwake: true), "re-arm from current counts")
+}
 let oldSuite = "test.BLEUnlock." + UUID().uuidString
 let old = UserDefaults(suiteName: oldSuite)!
 defer { old.removePersistentDomain(forName: oldSuite) }
@@ -141,4 +174,14 @@ old.set(false, forKey: "wakeWithoutUnlocking")
 migrated.prepare()
 check(!old.bool(forKey: "requireUserInput") && !old.bool(forKey: "wakeWithoutUnlocking"), "migration runs once")
 
+var log = RecentEvents()
+for i in 0...120 { log.record("event_away", detail: String(i)) }
+check(log.entries.count == 100 && log.entries.first?.detail == "120" && log.entries.last?.detail == "21", "bounded history")
+check(!log.observeLock(at: 5), "external lock")
+log.requestedLock(at: 10)
+check(log.observeLock(at: 11) && !log.observeLock(at: 12), "request matches only once")
+log.requestedLock(at: 20)
+check(!log.observeLock(at: 31), "unconfirmed request cannot explain later locks")
+log.clear()
+check(log.entries.isEmpty, "clear history")
 print("Monitoring: \(checks) checks passed")
